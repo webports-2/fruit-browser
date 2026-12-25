@@ -18,6 +18,7 @@
 	],
 	"scripts": {
 		"build": "node build.js",
+		"build:worker": "node build.js && mkdir -p public/dynamo && cp demo/index.html public/ && cp dist/sw.js dist/client.js dist/host.js public/dynamo/",
 		"demo": "node demo/server.js"
 	},
 	"engines": {
