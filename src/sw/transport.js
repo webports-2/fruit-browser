@@ -51,7 +51,7 @@ export function createTransport({ relay, mux: muxUrl, mode = 'auto' }) {
 				cache: cache || 'default',
 				signal,
 				redirect: 'manual',
-				credentials: 'omit',
+				credentials: 'same-origin',
 				mode: 'same-origin',
 			});
 		} finally {
