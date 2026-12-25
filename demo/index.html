@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fruitbrowser</title>
+<style>
+	:root { color-scheme: light dark; --bar: #f3f3f5; --fg: #111; --line: #0001; }
+	@media (prefers-color-scheme: dark) { :root { --bar: #1c1c1f; --fg: #eee; --line: #fff1; } }
+	* { box-sizing: border-box; }
+	html, body { margin: 0; height: 100%; font: 14px system-ui, sans-serif; color: var(--fg); }
+	body { display: grid; grid-template-rows: auto 1fr; }
+	form { display: flex; gap: 6px; padding: 8px; background: var(--bar); border-bottom: 1px solid var(--line); }
+	button { border: 0; background: none; color: inherit; font-size: 16px; width: 32px; border-radius: 6px; cursor: pointer; }
+	button:hover { background: var(--line); }
+	input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font: inherit; background: Canvas; color: inherit; }
+	iframe { border: 0; width: 100%; height: 100%; background: #fff; }
+</style>
+</head>
+<body>
+<form id="bar">
+	<button type="button" id="back" title="Back">&larr;</button>
+	<button type="button" id="fwd" title="Forward">&rarr;</button>
+	<button type="button" id="reload" title="Reload">&#x21bb;</button>
+	<input id="url" autocomplete="off" spellcheck="false" placeholder="Search or enter a URL" autofocus>
+</form>
+<iframe id="view"></iframe>
+<script src="/dynamo/host.js"></script>
+<script>
+	const qs = new URLSearchParams(location.search);
+	const transport = qs.get('transport') || undefined;
+	const dy = new Dynamo({ debug: qs.has('debug'), transport, directWebSockets: (qs.get('dws') || '').split(',').filter(Boolean), ...(qs.get('rtc') === 'direct' ? { webrtc: { direct: true } } : qs.get('turn') ? { webrtc: { iceServers: [{ urls: qs.get('turn'), username: qs.get('turn-user') || undefined, credential: qs.get('turn-pass') || undefined }] } } : {}) });
+	new BroadcastChannel('dynamo-debug').onmessage = (e) => console.warn('[dynamo]', e.data.why, e.data.url);
+	const frame = dy.frame(document.getElementById('view'));
+	const input = document.getElementById('url');
+	frame.onnavigate((u) => (input.value = u));
+	document.getElementById('bar').onsubmit = async (e) => {
+		e.preventDefault();
+		await dy.ready;
+		frame.go(input.value);
+	};
+	document.getElementById('back').onclick = frame.back;
+	document.getElementById('fwd').onclick = frame.forward;
+	document.getElementById('reload').onclick = frame.reload;
+	const start = new URLSearchParams(location.search).get('url');
+	if (start) dy.ready.then(() => { input.value = start; frame.go(start); });
+</script>
+</body>
+</html>
