@@ -1,0 +1,7 @@
+{
+  "name": "fruitbrowser",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "build": { "command": "npm run build:worker" },
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true }
+}
