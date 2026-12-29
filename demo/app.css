@@ -142,3 +142,39 @@ h2 { animation: rise .5s .45s both }
 	*, *::before, *::after { animation: none !important; transition: none !important }
 	#orchard { display: none }
 }
+
+/* no lighting up when a search box is tapped */
+* { -webkit-tap-highlight-color: transparent }
+input:focus, input:focus-visible, #url:focus-visible, #query:focus-visible { outline: none }
+#omni:focus-within { outline: none; box-shadow: none; margin: 0 6px }
+#find:focus-within { outline: none; box-shadow: none; translate: none }
+
+/* icons draw themselves in, then react */
+.ic [pathLength] { stroke-dasharray: 1 2; animation: draw .8s ease-out both }
+#add:hover svg { rotate: 90deg; scale: 1.25 }
+#add svg, .tab button:last-child svg { transition: rotate .35s cubic-bezier(.2,.9,.3,1.6), scale .25s }
+.tab button:last-child:hover svg { rotate: 90deg }
+#omni:focus-within > svg, #find:focus-within > svg { animation: peek .8s ease-in-out }
+#star.on .ic-star path { fill: #ffd60a; stroke: #ffb000 }
+.ic-sun g { transform-origin: 12px 12px; animation: spin 14s linear infinite }
+.ic-moon { animation: sway 3s ease-in-out infinite alternate }
+.tab.on .fav { animation: bounce .4s }
+.tab.loading.on .fav { animation: spin .9s linear infinite }
+h1 span { animation: fall .6s cubic-bezier(.2,.9,.3,1.5) both, wave 5s ease-in-out infinite; animation-delay: calc(var(--i) * 45ms), calc(2s + var(--i) * 90ms) }
+
+/* dark and light switch */
+body, header, #tabs, .tab, #omni, #find { transition: background-color .5s, color .5s, scale .15s }
+#skyshow { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; view-transition-name: skyshow }
+#skyshow b { position: absolute; left: 50%; top: 45%; margin: -75px; animation: arc 1.5s cubic-bezier(.3,.7,.4,1) both }
+#skyshow b svg { display: block; filter: drop-shadow(0 0 30px #ffc53199) }
+#skyshow i { position: absolute; width: 10px; height: 10px; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation: twinkle 1s both }
+
+@keyframes draw { from { stroke-dashoffset: 1 } }
+@keyframes peek { 25% { rotate: -20deg; scale: 1.25 } 60% { rotate: 20deg } }
+@keyframes sway { from { rotate: -10deg } to { rotate: 10deg } }
+@keyframes wave { 6% { translate: 0 -9px } 12% { translate: 0 0 } }
+@keyframes arc { 0% { opacity: 0; translate: -35vw 40vh; rotate: -120deg; scale: .4 } 40%, 65% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1 } 100% { opacity: 0; translate: 35vw -30vh; rotate: 60deg; scale: .5 } }
+@keyframes twinkle { 0%, 100% { opacity: 0; scale: 0 } 50% { opacity: 1; scale: 1.6 } }
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { animation: none !important; transition: none !important }
+}
