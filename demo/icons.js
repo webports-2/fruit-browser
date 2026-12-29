@@ -14,6 +14,7 @@ const icons = {
 	moon: '<path d="M11 3.500a8.600 8.600 0 1 0 9.500 10.800A7 7 0 0 1 11 3.500z" fill="#a78bfa"/><path d="M17.500 2.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z" fill="#ffd60a"/>',
 	full: line('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'),
 	shrink: line('M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'),
+	wall: line('M5 4.500h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z', 2) + line('M3.500 17l5.500-6 4.500 5 3-3 4 4', 2) + '<circle cx="15.500" cy="9" r="1.700" fill="#ffd60a"/>',
 	globe: line('M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zM3.500 12h17M12 3.500c5 5 5 12 0 17-5-5-5-12 0-17', 1.7),
 };
 window.icon = (name, size = 20) => `<svg class="ic ic-${name}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.globe}</svg>`;
