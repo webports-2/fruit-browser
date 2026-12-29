@@ -62,13 +62,65 @@ function burst(at, count = 14, reach = 70) {
 
 // new theme spreads out in a circle from whatever was tapped
 function reveal(from, name) {
-	if (!document.startViewTransition || still.matches) return theme(name);
+	if (still.matches) return theme(name);
+	if (!document.startViewTransition) { theme(name); return void skyShow(isLight(name)); }
 	const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
 	const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-	document.startViewTransition(() => theme(name)).ready.then(() => document.documentElement.animate(
+	let sky;
+	const change = () => { theme(name); sky = skyShow(isLight(name)); };
+	document.startViewTransition(change).ready.then(() => document.documentElement.animate(
 		{ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-		{ duration: 550, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }));
+		{ duration: 900, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }));
 }
+
+// a big sun rises (or a moon with stars) while the colours change
+function skyShow(light) {
+	document.getElementById('skyshow')?.remove();
+	const box = Object.assign(document.createElement('div'), { id: 'skyshow' });
+	box.innerHTML = `<b>${icon(light ? 'sun' : 'moon', 150)}</b>`;
+	for (let i = 0; i < 22; i++) {
+		const s = document.createElement('i');
+		s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 75}%;animation-delay:${Math.random() * .5}s;background:${light ? '#ffb000' : '#fff3a0'}`;
+		box.append(s);
+	}
+	document.body.append(box);
+	setTimeout(() => box.remove(), 1600);
+	return box;
+}
+
+// little sparks while typing
+let lastSpark = 0;
+addEventListener('input', (e) => {
+	if (!e.target.matches('#url, #query') || performance.now() - lastSpark < 90) return;
+	lastSpark = performance.now();
+	const r = e.target.getBoundingClientRect();
+	const ctx = document.createElement('canvas').getContext('2d');
+	ctx.font = getComputedStyle(e.target).font;
+	burst({ x: Math.min(r.right, r.left + ctx.measureText(e.target.value).width), y: r.top + r.height / 2 }, 4, 18);
+});
+
+// one-off moves when a toolbar button is pressed
+const MOVES = {
+	add: [{ rotate: '0deg' }, { rotate: '180deg', scale: 1.5 }, { rotate: '360deg' }],
+	back: [{ translate: '0' }, { translate: '-9px' }, { translate: '0' }],
+	fwd: [{ translate: '0' }, { translate: '9px' }, { translate: '0' }],
+	reload: [{ rotate: '0deg' }, { rotate: '360deg' }],
+	home: [{ translate: '0 0' }, { translate: '0 -8px' }, { translate: '0 0' }, { translate: '0 -3px' }, { translate: '0 0' }],
+	full: [{ scale: 1 }, { scale: 1.45 }, { scale: 1 }],
+};
+for (const [id, frames] of Object.entries(MOVES)) {
+	$(id).addEventListener('click', () => { if (!still.matches) $(id).querySelector('svg')?.animate(frames, { duration: 450, easing: 'ease-out' }); });
+}
+addEventListener('fullscreenchange', () => { $('full').innerHTML = icon(document.fullscreenElement ? 'shrink' : 'full'); });
+
+// shortcuts tilt toward the pointer
+$('marks').addEventListener('pointermove', (e) => {
+	const b = e.target.closest('button');
+	if (!b || still.matches) return;
+	const r = b.getBoundingClientRect();
+	b.style.transform = `perspective(300px) rotateY(${((e.clientX - r.left) / r.width - .5) * 24}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 24}deg)`;
+});
+$('marks').addEventListener('pointerout', (e) => { const b = e.target.closest('button'); if (b) b.style.transform = ''; });
 
 // title letters drop in one by one; tap a letter to make it hop
 {
