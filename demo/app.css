@@ -151,11 +151,12 @@ body, header, #tabs, .tab, #omni, #find { transition: background-color .5s, colo
 /* wallpaper behind the start page */
 #wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s }
 #wall.ready { opacity: 1 }
-.walled #start { --veil: #0007; --glass: #000a; background: var(--veil); text-shadow: 0 1px 6px var(--bg) }
-:root[data-shade="white"] .walled #start, :root[data-shade="silver"] .walled #start { --veil: #fff9; --glass: #fffc }
-.walled #start h2, .walled #start li span { color: var(--fg) }
+.walled #start { --glass: #000a; text-shadow: 0 1px 4px #000, 0 0 12px #000a }
+:root[data-shade="white"] .walled #start, :root[data-shade="silver"] .walled #start { --glass: #fffc }
+.walled #start h1, .walled #start h2, .walled #start li, .walled #start li span { color: #fff }
+.walled #find { text-shadow: none }
 .walled #find, .walled #marks i.fav { background: var(--glass); backdrop-filter: blur(10px) }
-.walled #marks button:hover { background: var(--glass) }
+.walled #marks button:hover { background: #0006 }
 #walls { position: fixed; z-index: 6; right: 8px; top: 92px; width: 240px; max-height: calc(100% - 110px); overflow: auto; padding: 8px; background: var(--bar); border: 1px solid var(--field); border-radius: 18px; box-shadow: 0 12px 30px #0008; animation: pop-in .25s; transform-origin: top right }
 #walls[hidden] { display: none }
 #walls button { display: flex; width: 100%; justify-content: flex-start; text-align: left; padding: 9px 12px; animation: rise .35s both; animation-delay: calc(var(--i) * 30ms) }
