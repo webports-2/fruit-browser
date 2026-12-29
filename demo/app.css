@@ -87,7 +87,6 @@ h2 { text-align: center; font-size: 13px; font-weight: 500 }
 /* ---------- motion ---------- */
 header { position: relative }
 button { transition: background-color .2s, scale .15s }
-button:active { scale: .9 }
 .tab { transition: background-color .25s }
 .tab:not(.on):hover { background: color-mix(in srgb, var(--fg) 9%, transparent) }
 .tab.closing { overflow: hidden; pointer-events: none }
@@ -99,17 +98,13 @@ button:active { scale: .9 }
 #theme:hover svg { rotate: 40deg }
 #full:hover svg { scale: 1.2 }
 #reload.spin svg { animation: spin .8s linear infinite }
-#star.on svg { animation: pop .45s }
-#omni { transition: box-shadow .25s, margin .25s }
-#omni:focus-within { margin: 0; box-shadow: 0 0 18px #ff9f1c66 }
 #loader { position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; z-index: 4; opacity: 0; transition: opacity .4s; background: linear-gradient(90deg, #ff4d6d, #ff9f1c, #ffd60a, #70e000, #9d4edd, #ff4d6d); background-size: 50% 100% }
 #loader.on { opacity: 1; animation: flow 1s linear infinite }
 iframe:not([hidden]) { animation: rise .35s ease-out }
 
 #start { position: relative }
-h1 span { display: inline-block; cursor: pointer; animation: fall .6s cubic-bezier(.2,.9,.3,1.5) both; animation-delay: calc(var(--i) * 45ms) }
+h1 span { display: inline-block; animation: fall .6s cubic-bezier(.2,.9,.3,1.5) both; animation-delay: calc(var(--i) * 45ms) }
 #find { animation: widen .6s .25s cubic-bezier(.2,.9,.3,1.2) both; transition: box-shadow .3s, translate .3s }
-#find:focus-within { translate: 0 -3px; box-shadow: 0 10px 30px #ff4d6d40 }
 h2 { animation: rise .5s .45s both }
 #marks li { animation: bounce .55s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(.5s + var(--i, 0) * 60ms) }
 #marks i.fav { transition: translate .25s, box-shadow .25s }
@@ -119,13 +114,8 @@ h2 { animation: rise .5s .45s both }
 #palette { animation: pop-in .25s cubic-bezier(.2,.9,.3,1.3); transform-origin: top right }
 #palette button { animation: bounce .4s both; animation-delay: calc(var(--i) * 40ms) }
 
-.drop { position: fixed; z-index: 9; width: 9px; height: 9px; border-radius: 50%; pointer-events: none }
-.ripple { position: fixed; z-index: 8; overflow: hidden; pointer-events: none }
-.ripple i { position: absolute; border-radius: 50%; background: var(--fg) }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal }
 
 @keyframes spin { to { rotate: 1turn } }
-@keyframes pop { 40% { scale: 1.6; rotate: 72deg } }
 @keyframes flow { to { background-position: 100vw 0 } }
 @keyframes fall { from { opacity: 0; translate: 0 -60px; rotate: -25deg } }
 @keyframes widen { from { opacity: 0; scale: .5 1 } }
@@ -143,32 +133,17 @@ input:focus, input:focus-visible, #url:focus-visible, #query:focus-visible { out
 #omni:focus-within { outline: none; box-shadow: none; margin: 0 6px }
 #find:focus-within { outline: none; box-shadow: none; translate: none }
 
-/* icons draw themselves in, then react */
-.ic [pathLength] { stroke-dasharray: 1 2; animation: draw .8s ease-out both }
+/* icon hovers */
 #add:hover svg { rotate: 90deg; scale: 1.25 }
 #add svg, .tab button:last-child svg { transition: rotate .35s cubic-bezier(.2,.9,.3,1.6), scale .25s }
 .tab button:last-child:hover svg { rotate: 90deg }
-#omni:focus-within > svg, #find:focus-within > svg { animation: peek .8s ease-in-out }
-#star.on .ic-star path { fill: #ffd60a; stroke: #ffb000 }
-.ic-sun g { transform-origin: 12px 12px; animation: spin 14s linear infinite }
-.ic-moon { animation: sway 3s ease-in-out infinite alternate }
-.tab.on .fav { animation: bounce .4s }
 .tab.loading.on .fav { animation: spin .9s linear infinite }
 h1 span { animation: fall .6s cubic-bezier(.2,.9,.3,1.5) both, wave 5s ease-in-out infinite; animation-delay: calc(var(--i) * 45ms), calc(2s + var(--i) * 90ms) }
 
 /* dark and light switch */
 body, header, #tabs, .tab, #omni, #find { transition: background-color .5s, color .5s, scale .15s }
-#skyshow { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; view-transition-name: skyshow }
-#skyshow b { position: absolute; left: 50%; top: 45%; margin: -75px; animation: arc 1.5s cubic-bezier(.3,.7,.4,1) both }
-#skyshow b svg { display: block; filter: drop-shadow(0 0 30px #ffc53199) }
-#skyshow i { position: absolute; width: 10px; height: 10px; clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); animation: twinkle 1s both }
 
-@keyframes draw { from { stroke-dashoffset: 1 } }
-@keyframes peek { 25% { rotate: -20deg; scale: 1.25 } 60% { rotate: 20deg } }
-@keyframes sway { from { rotate: -10deg } to { rotate: 10deg } }
 @keyframes wave { 6% { translate: 0 -9px } 12% { translate: 0 0 } }
-@keyframes arc { 0% { opacity: 0; translate: -35vw 40vh; rotate: -120deg; scale: .4 } 40%, 65% { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1 } 100% { opacity: 0; translate: 35vw -30vh; rotate: 60deg; scale: .5 } }
-@keyframes twinkle { 0%, 100% { opacity: 0; scale: 0 } 50% { opacity: 1; scale: 1.6 } }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important }
 }
@@ -176,10 +151,11 @@ body, header, #tabs, .tab, #omni, #find { transition: background-color .5s, colo
 /* wallpaper behind the start page */
 #wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s }
 #wall.ready { opacity: 1 }
-.walled #start { color: #fff; text-shadow: 0 1px 6px #000c; background: #0004 }
-.walled #start h2, .walled #start li span { color: #fff }
-.walled #find, .walled #marks i.fav { background: #0008; backdrop-filter: blur(10px); color: #fff }
-.walled #marks button:hover { background: #0006 }
+.walled #start { --veil: #0007; --glass: #000a; background: var(--veil); text-shadow: 0 1px 6px var(--bg) }
+:root[data-shade="white"] .walled #start, :root[data-shade="silver"] .walled #start { --veil: #fff9; --glass: #fffc }
+.walled #start h2, .walled #start li span { color: var(--fg) }
+.walled #find, .walled #marks i.fav { background: var(--glass); backdrop-filter: blur(10px) }
+.walled #marks button:hover { background: var(--glass) }
 #walls { position: fixed; z-index: 6; right: 8px; top: 92px; width: 240px; max-height: calc(100% - 110px); overflow: auto; padding: 8px; background: var(--bar); border: 1px solid var(--field); border-radius: 18px; box-shadow: 0 12px 30px #0008; animation: pop-in .25s; transform-origin: top right }
 #walls[hidden] { display: none }
 #walls button { display: flex; width: 100%; justify-content: flex-start; text-align: left; padding: 9px 12px; animation: rise .35s both; animation-delay: calc(var(--i) * 30ms) }
