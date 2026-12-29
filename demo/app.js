@@ -139,33 +139,15 @@ $('marks').addEventListener('pointerout', (e) => { const b = e.target.closest('b
 	}));
 }
 
-// hand-drawn fruit drifting behind the start page
-{
-	const leaf = '<path d="M16 7q2-6 9-5-2 6-9 5z" fill="#70e000"/>';
-	const FRUIT = [
-		`<path d="M9 21Q11 9 17 6q6 5 6 14" fill="none" stroke="#70e000" stroke-width="2"/><circle cx="9" cy="23" r="6" fill="#ff4d6d"/><circle cx="23" cy="22" r="6" fill="#e5383b"/>`,
-		`<circle cx="16" cy="18" r="12" fill="#ff9f1c"/><circle cx="16" cy="18" r="9" fill="#ffd199"/><path d="M16 9v18M7 18h18M10 12l12 12M22 12L10 24" stroke="#ff9f1c" stroke-width="1.5"/>`,
-		`<path d="M16 30C8 26 4 18 5 13q4-6 11-4 7-2 11 4c1 5-3 13-11 17z" fill="#ff4d6d"/><path d="M11 15h.1M17 17h.1M22 14h.1M13 21h.1M19 23h.1" stroke="#ffe66d" stroke-width="2" stroke-linecap="round"/>${leaf}`,
-		`<ellipse cx="16" cy="19" rx="13" ry="10" fill="#ffd60a" transform="rotate(-25 16 19)"/>${leaf}`,
-	];
-	const sky = Object.assign(document.createElement('div'), { id: 'orchard' });
-	sky.setAttribute('aria-hidden', 'true');
-	for (let i = 0; i < 12; i++) {
-		const f = document.createElement('i');
-		f.innerHTML = `<svg viewBox="0 0 32 32">${FRUIT[i % FRUIT.length]}</svg>`;
-		f.style.cssText = `left:${(i * 8.3 + Math.random() * 6) % 95}%;width:${22 + Math.random() * 26}px;animation-duration:${16 + Math.random() * 16}s;animation-delay:${-Math.random() * 30}s`;
-		sky.append(f);
-	}
-	$('start').prepend(sky);
-	$('start').addEventListener('pointerdown', (e) => {
-		if (!e.target.closest('button, input, form, h1')) burst({ x: e.clientX, y: e.clientY }, 12, 55);
-	});
-}
+// tap the start page for a splash of juice
+$('start').addEventListener('pointerdown', (e) => {
+	if (!e.target.closest('button, input, form, h1')) burst({ x: e.clientX, y: e.clientY }, 12, 55);
+});
 
 // ripple under every button press
 addEventListener('pointerdown', (e) => {
 	const b = e.target.closest('button');
-	if (!b || still.matches || b.closest('#palette')) return;
+	if (!b || still.matches || b.closest('#palette, #walls')) return;
 	const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
 	const wave = document.createElement('i');
 	wave.className = 'ripple';
@@ -221,6 +203,7 @@ function render() {
 	}
 	list($('marks'), marks);
 	progress();
+	playWall();
 }
 
 function visited(tab, url) {
@@ -362,3 +345,69 @@ addEventListener('keydown', (e) => {
 	newTab();
 	if (qs.get('url')) go(qs.get('url'));
 })();
+
+/* ---------- wallpapers from GitHub ---------- */
+const REPO = 'webports-2/wallpaper-v4';
+let files = ['default.mp4', '33A56.mp4', 'Skello.mp4', 'blue-ribbon.jpg', 'clouds-vivid.mp4', 'first-fall-day-in-forest.1920x1080.mp4', 'fruit-55.mp4', 'green.mp4', 'japanese-spring.3840x2160.mp4', 'katana-among-cherry-blossoms.mp4', 'koi-pond.mp4', 'phantom-blade-zero-warrior-in-the-rain.1920x1080.mp4', 'swaying-leaves.mp4'];
+var media; // var: render() runs before this line
+let wall = load('wall', 'default.mp4');
+
+const nice = (f) => (f === '33A56.mp4' ? 'Wallpaper 33A56' : f.replace(/\.\w+$/, '').replace(/\.\d+x\d+$/, '').replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+
+// only run the video while the start page is showing
+function playWall() {
+	if (media?.tagName !== 'VIDEO') return;
+	if ($('start').hidden || still.matches || document.hidden) media.pause();
+	else media.play().catch(() => {});
+}
+document.addEventListener('visibilitychange', playWall);
+
+function setWall(file) {
+	wall = file;
+	save('wall', file);
+	media?.remove();
+	media = null;
+	$('views').classList.toggle('walled', !!file);
+	for (const b of $('walls').children) b.setAttribute('aria-pressed', b.dataset.file === file);
+	if (!file) return;
+	const video = /\.(mp4|webm)$/i.test(file);
+	const el = (media = document.createElement(video ? 'video' : 'img'));
+	el.id = 'wall';
+	if (video) Object.assign(el, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+	else el.alt = '';
+	el.addEventListener(video ? 'loadeddata' : 'load', () => el.classList.add('ready'));
+	const name = encodeURIComponent(file);
+	// CDN first; GitHub itself if the CDN refuses (very large files)
+	el.onerror = () => { el.onerror = null; el.src = `https://raw.githubusercontent.com/${REPO}/main/${name}`; playWall(); };
+	el.src = `https://cdn.jsdelivr.net/gh/${REPO}@main/${name}`;
+	$('views').prepend(el);
+	playWall();
+}
+
+function listWalls() {
+	$('walls').replaceChildren(...[...files, ''].map((file, i) => {
+		const b = Object.assign(document.createElement('button'), { type: 'button', textContent: file ? nice(file) : 'No wallpaper' });
+		b.dataset.file = file;
+		b.style.setProperty('--i', i);
+		b.setAttribute('aria-pressed', file === wall);
+		b.onclick = () => { setWall(file); $('walls').hidden = true; if (current.frame && !current.atHome) { current.atHome = true; render(); } };
+		return b;
+	}));
+}
+
+const wallButton = Object.assign(document.createElement('button'), { type: 'button', id: 'wallpick', title: 'Wallpapers', innerHTML: icon('wall') });
+$('theme').before(wallButton);
+document.body.append(Object.assign(document.createElement('div'), { id: 'walls', hidden: true }));
+wallButton.onclick = () => { $('walls').hidden = !$('walls').hidden; };
+addEventListener('pointerdown', (e) => { if (!e.target.closest('#walls, #wallpick')) $('walls').hidden = true; });
+listWalls();
+setWall(wall);
+
+// pick up files added to the repo later
+fetch(`https://api.github.com/repos/${REPO}/contents/`)
+	.then((r) => (r.ok ? r.json() : Promise.reject()))
+	.then((all) => {
+		const found = all.map((f) => f.name).filter((n) => /\.(mp4|webm|jpe?g|png|webp|gif)$/i.test(n));
+		if (found.length) { files = found; listWalls(); }
+	})
+	.catch(() => {});
