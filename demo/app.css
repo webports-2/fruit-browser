@@ -107,10 +107,6 @@ button:active { scale: .9 }
 iframe:not([hidden]) { animation: rise .35s ease-out }
 
 #start { position: relative }
-#start > :not(#orchard) { position: relative }
-#orchard { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
-#orchard i { position: absolute; top: 100%; opacity: .3; animation: float linear infinite }
-#orchard svg { display: block; width: 100% }
 h1 span { display: inline-block; cursor: pointer; animation: fall .6s cubic-bezier(.2,.9,.3,1.5) both; animation-delay: calc(var(--i) * 45ms) }
 #find { animation: widen .6s .25s cubic-bezier(.2,.9,.3,1.2) both; transition: box-shadow .3s, translate .3s }
 #find:focus-within { translate: 0 -3px; box-shadow: 0 10px 30px #ff4d6d40 }
@@ -131,7 +127,6 @@ h2 { animation: rise .5s .45s both }
 @keyframes spin { to { rotate: 1turn } }
 @keyframes pop { 40% { scale: 1.6; rotate: 72deg } }
 @keyframes flow { to { background-position: 100vw 0 } }
-@keyframes float { to { translate: 40px calc(-100vh - 80px); rotate: 360deg } }
 @keyframes fall { from { opacity: 0; translate: 0 -60px; rotate: -25deg } }
 @keyframes widen { from { opacity: 0; scale: .5 1 } }
 @keyframes rise { from { opacity: 0; translate: 0 12px } }
@@ -140,8 +135,7 @@ h2 { animation: rise .5s .45s both }
 @keyframes shake { 25% { translate: -8px 0 } 75% { translate: 8px 0 } }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important }
-	#orchard { display: none }
-}
+	}
 
 /* no lighting up when a search box is tapped */
 * { -webkit-tap-highlight-color: transparent }
@@ -178,3 +172,15 @@ body, header, #tabs, .tab, #omni, #find { transition: background-color .5s, colo
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation: none !important; transition: none !important }
 }
+
+/* wallpaper behind the start page */
+#wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s }
+#wall.ready { opacity: 1 }
+.walled #start { color: #fff; text-shadow: 0 1px 6px #000c; background: #0004 }
+.walled #start h2, .walled #start li span { color: #fff }
+.walled #find, .walled #marks i.fav { background: #0008; backdrop-filter: blur(10px); color: #fff }
+.walled #marks button:hover { background: #0006 }
+#walls { position: fixed; z-index: 6; right: 8px; top: 92px; width: 240px; max-height: calc(100% - 110px); overflow: auto; padding: 8px; background: var(--bar); border: 1px solid var(--field); border-radius: 18px; box-shadow: 0 12px 30px #0008; animation: pop-in .25s; transform-origin: top right }
+#walls[hidden] { display: none }
+#walls button { display: flex; width: 100%; justify-content: flex-start; text-align: left; padding: 9px 12px; animation: rise .35s both; animation-delay: calc(var(--i) * 30ms) }
+#walls button[aria-pressed="true"] { background: var(--field); font-weight: 600 }
