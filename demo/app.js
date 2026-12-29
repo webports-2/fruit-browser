@@ -12,8 +12,6 @@ try { localStorage.removeItem('fruit:history'); } catch {}
 /* ---------- motion ---------- */
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const EASE = 'cubic-bezier(.2,.9,.3,1.2)';
-const JUICE = ['#ff4d6d', '#ff9f1c', '#ffd60a', '#70e000', '#9d4edd'];
-
 const loader = Object.assign(document.createElement('div'), { id: 'loader' });
 document.querySelector('header').append(loader);
 function progress() {
@@ -36,92 +34,6 @@ function leave(el) {
 		.finished.then(() => el.remove());
 }
 
-// juice droplets that fly out from a point
-function burst(at, count = 14, reach = 70) {
-	if (still.matches) return;
-	let { x, y } = at;
-	if (at instanceof Element) {
-		const r = at.getBoundingClientRect();
-		x = r.left + r.width / 2;
-		y = r.top + r.height / 2;
-	}
-	for (let i = 0; i < count; i++) {
-		const d = document.createElement('i');
-		d.className = 'drop';
-		d.style.cssText = `left:${x}px;top:${y}px;background:${JUICE[i % JUICE.length]}`;
-		document.body.append(d);
-		const a = (i / count) * Math.PI * 2 + Math.random() * .5, r = reach * (.6 + Math.random() * .6);
-		const dx = Math.cos(a) * r, dy = Math.sin(a) * r;
-		d.animate([
-			{ transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1 },
-			{ transform: `translate(${dx}px,${dy}px) scale(1)`, opacity: 1, offset: .6 },
-			{ transform: `translate(${dx}px,${dy + reach * .5}px) scale(0)`, opacity: 0 },
-		], { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => d.remove());
-	}
-}
-
-// new theme spreads out in a circle from whatever was tapped
-function reveal(from, name) {
-	if (still.matches) return theme(name);
-	if (!document.startViewTransition) { theme(name); return void skyShow(isLight(name)); }
-	const r = from.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-	const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-	let sky;
-	const change = () => { theme(name); sky = skyShow(isLight(name)); };
-	document.startViewTransition(change).ready.then(() => document.documentElement.animate(
-		{ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
-		{ duration: 900, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }));
-}
-
-// a big sun rises (or a moon with stars) while the colours change
-function skyShow(light) {
-	document.getElementById('skyshow')?.remove();
-	const box = Object.assign(document.createElement('div'), { id: 'skyshow' });
-	box.innerHTML = `<b>${icon(light ? 'sun' : 'moon', 150)}</b>`;
-	for (let i = 0; i < 22; i++) {
-		const s = document.createElement('i');
-		s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 75}%;animation-delay:${Math.random() * .5}s;background:${light ? '#ffb000' : '#fff3a0'}`;
-		box.append(s);
-	}
-	document.body.append(box);
-	setTimeout(() => box.remove(), 1600);
-	return box;
-}
-
-// little sparks while typing
-let lastSpark = 0;
-addEventListener('input', (e) => {
-	if (!e.target.matches('#url, #query') || performance.now() - lastSpark < 90) return;
-	lastSpark = performance.now();
-	const r = e.target.getBoundingClientRect();
-	const ctx = document.createElement('canvas').getContext('2d');
-	ctx.font = getComputedStyle(e.target).font;
-	burst({ x: Math.min(r.right, r.left + ctx.measureText(e.target.value).width), y: r.top + r.height / 2 }, 4, 18);
-});
-
-// one-off moves when a toolbar button is pressed
-const MOVES = {
-	add: [{ rotate: '0deg' }, { rotate: '180deg', scale: 1.5 }, { rotate: '360deg' }],
-	back: [{ translate: '0' }, { translate: '-9px' }, { translate: '0' }],
-	fwd: [{ translate: '0' }, { translate: '9px' }, { translate: '0' }],
-	reload: [{ rotate: '0deg' }, { rotate: '360deg' }],
-	home: [{ translate: '0 0' }, { translate: '0 -8px' }, { translate: '0 0' }, { translate: '0 -3px' }, { translate: '0 0' }],
-	full: [{ scale: 1 }, { scale: 1.45 }, { scale: 1 }],
-};
-for (const [id, frames] of Object.entries(MOVES)) {
-	$(id).addEventListener('click', () => { if (!still.matches) $(id).querySelector('svg')?.animate(frames, { duration: 450, easing: 'ease-out' }); });
-}
-addEventListener('fullscreenchange', () => { $('full').innerHTML = icon(document.fullscreenElement ? 'shrink' : 'full'); });
-
-// shortcuts tilt toward the pointer
-$('marks').addEventListener('pointermove', (e) => {
-	const b = e.target.closest('button');
-	if (!b || still.matches) return;
-	const r = b.getBoundingClientRect();
-	b.style.transform = `perspective(300px) rotateY(${((e.clientX - r.left) / r.width - .5) * 24}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 24}deg)`;
-});
-$('marks').addEventListener('pointerout', (e) => { const b = e.target.closest('button'); if (b) b.style.transform = ''; });
-
 // title letters drop in one by one; tap a letter to make it hop
 {
 	const h1 = document.querySelector('#start h1'), text = h1.textContent;
@@ -131,33 +43,9 @@ $('marks').addEventListener('pointerout', (e) => { const b = e.target.closest('b
 		s.textContent = c === ' ' ? '\u00a0' : c;
 		s.setAttribute('aria-hidden', 'true');
 		s.style.setProperty('--i', i);
-		s.onclick = () => {
-			s.animate([{ translate: '0 0' }, { translate: '0 -22px', rotate: '-12deg' }, { translate: '0 0' }], { duration: 450, easing: 'ease-out' });
-			burst(s, 8, 40);
-		};
 		return s;
 	}));
 }
-
-// tap the start page for a splash of juice
-$('start').addEventListener('pointerdown', (e) => {
-	if (!e.target.closest('button, input, form, h1')) burst({ x: e.clientX, y: e.clientY }, 12, 55);
-});
-
-// ripple under every button press
-addEventListener('pointerdown', (e) => {
-	const b = e.target.closest('button');
-	if (!b || still.matches || b.closest('#palette, #walls')) return;
-	const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
-	const wave = document.createElement('i');
-	wave.className = 'ripple';
-	wave.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`;
-	const dot = document.createElement('i');
-	dot.style.cssText = `left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px;width:${size}px;height:${size}px`;
-	wave.append(dot);
-	document.body.append(wave);
-	dot.animate([{ transform: 'scale(0)', opacity: .3 }, { transform: 'scale(1)', opacity: 0 }], 500).finished.then(() => wave.remove());
-});
 
 // a site's own icon, fetched through this server's relay; ours if it has none
 function siteIcon(src, size) {
@@ -293,7 +181,7 @@ function theme(name) {
 for (const [name, color] of Object.entries(SHADES)) {
 	const b = Object.assign(document.createElement('button'), { type: 'button', title: name });
 	b.style.background = color;
-	b.onclick = () => { reveal(b, name); $('palette').hidden = true; };
+	b.onclick = () => { theme(name); $('palette').hidden = true; };
 	b.style.setProperty('--i', $('palette').children.length);
 	$('palette').append(b);
 }
@@ -319,7 +207,7 @@ $('theme').oncontextmenu = (e) => { e.preventDefault(); clearTimeout(holding); o
 $('theme').onclick = () => {
 	if (held) return void (held = false);
 	$('palette').hidden = true;
-	reveal($('theme'), isLight(document.documentElement.dataset.shade) ? 'black' : 'white');
+	theme(isLight(document.documentElement.dataset.shade) ? 'black' : 'white');
 };
 addEventListener('pointerdown', (e) => { if (!e.target.closest('#palette, #theme')) $('palette').hidden = true; });
 $('star').onclick = () => {
@@ -328,7 +216,6 @@ $('star').onclick = () => {
 	const { fav } = current;
 	marks = marks.some((m) => m.url === url) ? marks.filter((m) => m.url !== url) : [{ url, title: title || url, fav }, ...marks];
 	save('marks', marks);
-	if (marks.some((m) => m.url === url)) burst($('star'), 10, 34);
 	render();
 };
 addEventListener('keydown', (e) => {
@@ -411,3 +298,5 @@ fetch(`https://api.github.com/repos/${REPO}/contents/`)
 		if (found.length) { files = found; listWalls(); }
 	})
 	.catch(() => {});
+
+addEventListener('fullscreenchange', () => { $('full').innerHTML = icon(document.fullscreenElement ? 'shrink' : 'full'); });
