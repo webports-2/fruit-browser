@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fruit Browser</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+	<nav id="tabs" aria-label="Tabs"><button id="add" title="New tab (Alt+T)" data-icon="tab"></button></nav>
+	<form id="bar">
+		<button type="button" id="back" title="Back" data-icon="back"></button>
+		<button type="button" id="fwd" title="Forward" data-icon="forward"></button>
+		<button type="button" id="reload" title="Reload" data-icon="reload"></button>
+		<button type="button" id="home" title="Home" data-icon="home"></button>
+		<div id="omni" data-icon="search"><input id="url" autocomplete="off" spellcheck="false" placeholder="Search or enter a URL"><button type="button" id="star" title="Bookmark" data-icon="star"></button></div>
+		<button type="button" id="theme" title="Tap: dark or light. Hold: shades" data-icon="moon"></button>
+		<button type="button" id="full" title="Full screen" data-icon="full"></button>
+	</form>
+</header>
+<div id="palette" role="group" aria-label="Shades" hidden></div>
+<main id="views">
+	<section id="start">
+		<h1>Fruit Browser</h1>
+		<form id="find" data-icon="search"><input id="query" autocomplete="off" placeholder="Search the web" aria-label="Search the web"></form>
+		<p id="error" role="alert"></p>
+		<h2>Shortcuts</h2><ul id="marks"></ul>
+	</section>
+</main>
+<script src="/dynamo/host.js"></script>
+<script src="/icons.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
