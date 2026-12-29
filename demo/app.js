@@ -90,6 +90,7 @@ function render() {
 		if (t.frame) t.frame.hidden = t !== tab || t.atHome;
 	}
 	list($('marks'), marks);
+	keep();
 	progress();
 	playWall();
 }
@@ -142,13 +143,44 @@ async function go(input, tab = current) {
 	}
 }
 
+// open tabs are remembered between visits
+var restoring; // var: used before this line runs
+function keep() {
+	if (restoring) return;
+	save('tabs', { at: tabs.indexOf(current), list: tabs.map(({ url, title, fav, atHome }) => ({ url, title, fav, atHome })) });
+}
+
+// a restored tab only loads its page once you look at it
+function wake(tab) {
+	if (!tab.frame && !tab.loading && tab.url && !tab.atHome) go(tab.url, tab);
+}
+
+function restore() {
+	const saved = load('tabs', null);
+	if (!saved?.list?.length) return newTab();
+	restoring = true;
+	for (const data of saved.list) {
+		newTab();
+		Object.assign(current, data);
+		if (!data.url) continue;
+		current.label.textContent = data.title || URL.parse(data.url)?.hostname || data.url;
+		current.el.querySelector('.fav').replaceWith(siteIcon(data.fav, 16));
+	}
+	current = tabs[saved.at] || tabs[0];
+	restoring = false;
+	$('url').blur();
+	$('url').value = current.url;
+	render();
+	wake(current);
+}
+
 function newTab() {
 	const tab = { url: '', el: document.createElement('div') };
 	tab.el.className = 'tab';
 	tab.el.innerHTML = `<button><i class="fav" style="width:16px;height:16px">${icon('globe', 16)}</i><span>New tab</span></button><button title="Close tab">${icon('close', 14)}</button>`;
 	const [pick, close] = tab.el.children;
 	tab.label = pick.querySelector('span');
-	pick.onclick = () => { current = tab; $('url').blur(); render(); };
+	pick.onclick = () => { current = tab; $('url').blur(); render(); wake(tab); };
 	close.onclick = () => closeTab(tab);
 	$('add').before(tab.el);
 	if (still.matches === false) tab.el.animate([{ flexBasis: '0px', minWidth: 0, padding: 0, opacity: 0 }, {}], { duration: 260, easing: EASE });
@@ -167,6 +199,7 @@ function closeTab(tab) {
 	if (!tabs.length) return newTab();
 	if (current === tab) current = tabs[Math.max(0, i - 1)];
 	render();
+	wake(current);
 }
 
 const SHADES = { black: '#000', charcoal: '#161616', gray: '#333', silver: '#cfcfcf', white: '#fff' };
@@ -195,7 +228,7 @@ $('reload').onclick = () => {
 	busy(current, true);
 	current.frame.contentWindow.location.reload();
 };
-$('home').onclick = () => { current.atHome = !current.atHome; render(); };
+$('home').onclick = () => { current.atHome = !current.atHome; render(); wake(current); };
 $('add').onclick = newTab;
 $('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
 // tap flips dark and light; press and hold (or right-click) opens the shades
@@ -229,8 +262,11 @@ addEventListener('keydown', (e) => {
 
 (async () => {
 	theme(load('shade', 'black'));
-	newTab();
-	if (qs.get('url')) go(qs.get('url'));
+	restore();
+	if (qs.get('url')) {
+		if (current.url) newTab();
+		go(qs.get('url'));
+	}
 })();
 
 /* ---------- wallpapers from GitHub ---------- */
